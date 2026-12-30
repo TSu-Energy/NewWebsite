@@ -18,6 +18,7 @@ interface Props {
 const { lang, page, post } = Astro.props;
 const zh = lang === 'zh';
 const path = Astro.url.pathname.replace(/\/?$/, '/');
+const revision = process.env.GITHUB_SHA?.slice(0,12) || '20261230e';
 const site = Astro.site || new URL('https://tsuenergy.com');
 const titles = {
   home: zh ? '天苏能源 | 电池建模与能源系统研究' : 'TSu Energy | Energy research and engineering',
@@ -70,10 +71,10 @@ const socialImage = new URL(post ? await cover(post) : '/tsu/ridge.jpg',site);
   <meta property="og:type" content={post ? 'article' : 'website'} />
   <meta property="og:image" content={socialImage.href} />
   <link rel="icon" href="/tsu/mark.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="/tsu/site.css" />
-  <link rel="stylesheet" href="/tsu/editorial.css" />
-  <script is:inline defer src="/tsu/site.js"></script>
-  <script is:inline defer src="/tsu/editorial.js"></script>
+  <link rel="stylesheet" href={'/tsu/site.css?v=' + revision} />
+  <link rel="stylesheet" href={'/tsu/editorial.css?v=' + revision} />
+  <script is:inline defer src={'/tsu/site.js?v=' + revision}></script>
+  <script is:inline defer src={'/tsu/editorial.js?v=' + revision}></script>
 </head>
 <body class="ts-page">
   <Fragment set:html={header(lang,page==='insights'?'/'+lang+'/wechat/':path)} />

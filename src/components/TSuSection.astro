@@ -13,6 +13,7 @@ import roundtable from '~/assets/images/blog/fengmian.jpeg';
 const { lang, section } = Astro.props.frontmatter ?? Astro.props;
 const { page, tag, category } = Astro.props;
 const path = Astro.url.pathname.replace(/\/?$/, '/');
+const revision = process.env.GITHUB_SHA?.slice(0,12) || '20261230e';
 const site = Astro.site || new URL('https://tsuenergy.com');
 const canonical = new URL(path,site);
 const source = page?.data ?? (['services','solutions','products','batteries','trade','labs','industries','ts-pass','ts-cloud','ai-tool','sales','pricing','talk','about'].includes(section)? await fetchPosts() : []);
@@ -49,9 +50,9 @@ const title = view.heading + (lang==='zh'?' | 天苏能源':' | TSu Energy');
   <meta property="og:image" content={new URL(view.hero,site).href} />
   <meta property="og:url" content={canonical} />
   <link rel="icon" href="/tsu/mark.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="/tsu/site.css" />
-  <link rel="stylesheet" href="/tsu/sections.css" />
-  <script is:inline defer src="/tsu/site.js"></script>
+  <link rel="stylesheet" href={'/tsu/site.css?v=' + revision} />
+  <link rel="stylesheet" href={'/tsu/sections.css?v=' + revision} />
+  <script is:inline defer src={'/tsu/site.js?v=' + revision}></script>
 </head>
 <body class="ts-page">
   <Fragment set:html={header(lang,path==='/404/'?'/en/404/':path)} />
