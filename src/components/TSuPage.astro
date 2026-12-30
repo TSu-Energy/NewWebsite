@@ -1,5 +1,6 @@
 ---
 import '@fontsource-variable/inter';
+import { getImage } from 'astro:assets';
 import { fetchPosts } from '~/utils/blog';
 import { findImage } from '~/utils/images';
 import { header, footer, home, insights, contactPage, articleIntro, articleEnd } from '~/lib/tsu.mjs';
@@ -25,7 +26,10 @@ const description = post?.excerpt || (page === 'insights'
   : (zh ? '天苏能源聚焦电池建模、电力需求预测与工业储能规划。' : 'Battery modelling, power demand forecasting and energy storage planning for industry.'));
 async function cover(p: Post) {
   const src = await findImage(p.image);
-  return (typeof src === 'string' ? src : src?.src) || '/tsu/ridge.jpg';
+  if (!src) return '/tsu/ridge.jpg';
+  if (typeof src === 'string') return src;
+  const image = await getImage({ src, width: Math.min(1200, src.width), format: 'webp' });
+  return image.src;
 }
 const posts = page === 'home' || page === 'insights'
   ? await Promise.all((await fetchPosts()).map(async p => ({...p, cover: await cover(p)}))) : [];
