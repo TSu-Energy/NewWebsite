@@ -1,11 +1,6 @@
 ---
 import Layout from '~/layouts/Layout.astro';
-import Header from '~/components/widgets/Header.astro';
-import Footer from '~/components/widgets/Footer.astro';
-// import Announcement from '~/components/widgets/Announcement.astro';
-
-import { getLocalizedNavigation } from '~/navigation';
-
+import { header, footer } from '~/lib/tsu.mjs';
 import type { MetaData } from '~/types';
 
 export interface Props {
@@ -13,27 +8,13 @@ export interface Props {
   lang?: string;
 }
 
-const { metadata, lang } = Astro.props;
-console.log('lang:', lang);
-const { header, footer } = getLocalizedNavigation(lang);
-console.log(header);
+const { metadata } = Astro.props;
+const path = Astro.url.pathname.replace(/\/?$/, '/');
+const lang = path.startsWith('/zh/') ? 'zh' : 'en';
 ---
-
 <Layout metadata={metadata}>
-  <!-- 必要时，可以释放 Announcement -->
-  <!-- <slot name="announcement" class="z-1000">
-    <Announcement />
-  </slot> -->
-
-  <slot name="header">
-    <Header {...header} lang={lang} isSticky position="free" isDark />
-  </slot>
-
-  <main>
-    <slot />
-  </main>
-
-  <slot name="footer">
-    <Footer {...footer} />
-  </slot>
+  <slot name="header"><Fragment set:html={header(lang,path)} /></slot>
+  <main id="main"><slot /></main>
+  <slot name="footer"><Fragment set:html={footer(lang)} /></slot>
 </Layout>
+

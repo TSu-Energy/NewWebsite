@@ -1,0 +1,67 @@
+---
+import '@fontsource-variable/inter';
+import { fetchPosts } from '~/utils/blog';
+import { findImage } from '~/utils/images';
+import { header, footer, home, insights, contactPage, articleIntro, articleEnd } from '~/lib/tsu.mjs';
+import type { Post } from '~/types';
+
+interface Props {
+  lang: 'zh' | 'en';
+  page: 'home' | 'insights' | 'contact' | 'post';
+  post?: Post;
+}
+const { lang, page, post } = Astro.props;
+const zh = lang === 'zh';
+const path = Astro.url.pathname.replace(/\/?$/, '/');
+const site = Astro.site || new URL('https://tsuenergy.com');
+const titles = {
+  home: zh ? '天苏能源 | 电池建模与能源系统研究' : 'TSu Energy | Energy research and engineering',
+  insights: zh ? '天苏专栏 | 天苏能源' : 'Insights | TSu Energy',
+  contact: zh ? '联系我们 | 天苏能源' : 'Contact | TSu Energy',
+  post: post?.title + ' | TSu Energy',
+};
+const description = post?.excerpt || (page === 'insights'
+  ? (zh ? '检索天苏十条、天苏辑录及天苏纵论的往期文章。' : 'Search TSu Energy’s Chinese briefings, research articles and roundtables.')
+  : (zh ? '天苏能源聚焦电池建模、电力需求预测与工业储能规划。' : 'Battery modelling, power demand forecasting and energy storage planning for industry.'));
+async function cover(p: Post) {
+  const src = await findImage(p.image);
+  return (typeof src === 'string' ? src : src?.src) || '/tsu/ridge.jpg';
+}
+const posts = page === 'home' || page === 'insights'
+  ? await Promise.all((await fetchPosts()).map(async p => ({...p, cover: await cover(p)}))) : [];
+const html = page === 'home' ? home(lang,posts) : page === 'insights' ? insights(lang,posts) : page === 'contact' ? contactPage(lang) : '';
+const canonical = new URL(post ? path.replace(/^\/en\//, '/zh/') : path,site);
+const socialImage = new URL(post ? await cover(post) : '/tsu/ridge.jpg',site);
+---
+<!doctype html>
+<html lang={lang}>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{titles[page]}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  {['en','zh'].map(code => <link rel="alternate" hreflang={code} href={new URL(path.replace(/^\/(en|zh)\//, '/' + code + '/'),site)} />)}
+  <meta property="og:title" content={titles[page]} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:type" content={post ? 'article' : 'website'} />
+  <meta property="og:image" content={socialImage.href} />
+  <link rel="icon" href="/tsu/mark.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/tsu/site.css" />
+  <script is:inline defer src="/tsu/site.js"></script>
+</head>
+<body class="ts-page">
+  <Fragment set:html={header(lang,path)} />
+  <main id="main">
+    {post ? (
+      <article class="ts-wrap ts-reading">
+        <Fragment set:html={articleIntro(post,lang)} />
+        <div class="ts-prose" lang="zh"><slot /></div>
+        <Fragment set:html={articleEnd(lang)} />
+      </article>
+    ) : <Fragment set:html={html} />}
+  </main>
+  <Fragment set:html={footer(lang)} />
+</body>
+</html>
