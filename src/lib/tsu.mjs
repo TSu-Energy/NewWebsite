@@ -13,10 +13,9 @@ const paths = {
   industry:'M3 21V10l6 4v-4l6 4 1-11h3l2 18ZM7 17h1m3 0h1m3 0h1',
   ship:'M3 20q2 2 4 0t4 0 4 0 5 0M6 17l-3-6 9-3 9 3-3 6M7 9V5h10v4m-5-4V2m0 7v8',
 };
-const icon = (name='arrow',size=20) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[name]}"/></svg>`;
+export const icon = (name='arrow',size=20) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[name]}"/></svg>`;
 const contact = 'haotian-ma@outlook.com';
-const original = 'https://mp.weixin.qq.com/s/RpxanxLqHMcYLVCOL8lZaA';
-const roundtable = 'https://mp.weixin.qq.com/s/THn00jQ6c_Dxu2yWS29EGA';
+
 const label = zh => (a,b) => zh ? b : a;
 const solutions = [
   ['batteries','Battery modelling','电池与建模','battery','Compare cell performance and operating limits under different loads.','比较不同负载下的电芯性能与运行边界。'],
@@ -45,7 +44,7 @@ export function header(lang,pathname) {
         ${nav(root,t('Home','首页'))}
         ${menu(t('Solutions','解决方案'),'solutions',solutions)}
         ${menu(t('Products','产品'),'products',products)}
-        ${nav(root+'insights/',t('Insights','天苏专栏'))}
+        ${nav(root+'wechat/',t('WeChat','公众号图文'))}
         ${nav(root+'about/',t('About','关于我们'))}
       <a class="ts-mobile-contact" href="/${lang}/contact/">${t("Contact us","联系我们")}</a></nav>
       <div class="ts-tools">
@@ -62,8 +61,8 @@ export function footer(lang) {
     <div class="ts-foot-top"><div>${brand(lang)}<a class="ts-email" href="mailto:${contact}">${contact} ${icon('up',16)}</a></div>
     <div><b>${t('Solutions','解决方案')}</b>${solutions.map(([slug,en,cn])=>`<a href="${root}solutions/${slug}/">${t(en,cn)}</a>`).join('')}</div>
     <div><b>${t('Products','产品')}</b>${products.map(([slug,en,cn])=>`<a href="${root}products/${slug}/">${t(en,cn)}</a>`).join('')}<a href="${root}sales/">${t('Sales','天苏商城')}</a></div>
-    <div><b>${t('Explore','探索天苏')}</b><a href="${root}insights/">${t('All insights','专栏文章')}</a><a href="${root}homes/talk/">${t('Roundtables','天苏纵论')}</a><a href="${root}about/">${t('About TSu','关于我们')}</a><a href="${root}contact/">${t('Contact','联系我们')}</a></div></div>
-    <div class="ts-foot-end"><span>© ${new Date().getUTCFullYear()} TSu Energy</span><a href="${root}privacy/">${t('Privacy','隐私政策')}</a><a href="${root}terms/">${t('Terms','服务条款')}</a><a href="https://github.com/TSu-Energy">GitHub ${icon('up',15)}</a></div>
+    <div><b>${t('Explore','探索天苏')}</b><a href="${root}wechat/">${t('WeChat archive','公众号图文库')}</a><a href="${root}homes/talk/">${t('Roundtables','天苏纵论')}</a><a href="${root}about/">${t('About TSu','关于我们')}</a><a href="${root}contact/">${t('Contact','联系我们')}</a><a href="${root}services/">${t('Our services','服务总览')}</a></div></div>
+    <div class="ts-foot-end"><span>© ${new Date().getUTCFullYear()} TSu Energy</span><a href="${root}privacy/">${t('Privacy','隐私说明')}</a><a href="${root}terms/">${t('Site information','使用说明')}</a><a href="https://github.com/TSu-Energy">GitHub ${icon('up',15)}</a></div>
   </div></footer>`;
 }
 const english={
@@ -87,10 +86,10 @@ const english={
 const date=(d,lang)=>new Intl.DateTimeFormat(lang==='zh'?'zh-CN':'en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}).format(new Date(d));
 const cat=(p,lang)=>lang==='zh'?p.category?.title:({'天苏十条':'TSu Weekly','天苏辑录':'Research','天苏纵论':'Roundtable'})[p.category?.title]||p.category?.title;
 const clean=p=>p.title.replace(/^天苏(辑录|十条|纵论)\s*[|｜]\s*/,'');
-const title=(p,lang)=>lang==='zh'?clean(p):english[p.id]||clean(p);
-function postLink(p,lang){return '/'+lang+'/'+p.permalink.replace(/^\/|\/$/g,'')+'/'}
-function meta(p,lang){return `<span class="ts-meta"><strong>${esc(cat(p,lang))}</strong><time datetime="${new Date(p.publishDate).toISOString().slice(0,10)}">${date(p.publishDate,lang)}</time></span>`}
-function card(p,lang){
+export const title=(p,lang)=>lang==='zh'?clean(p):english[p.id]||clean(p);
+export function postLink(p,lang){return '/'+lang+'/'+p.permalink.replace(/^\/|\/$/g,'')+'/'}
+export function meta(p,lang){const n=issueNo(p);return `<span class="ts-meta"><strong>${esc(cat(p,lang))}${n ? (lang==='zh'?' · 第'+n+'期':' · #'+n):''}</strong><time datetime="${new Date(p.publishDate).toISOString().slice(0,10)}">${date(p.publishDate,lang)}</time></span>`}
+export function card(p,lang){
   return `<a class="ts-card" href="${esc(postLink(p,lang))}"><div class="ts-photo"><img loading="lazy" decoding="async" src="${esc(p.cover)}" alt=""></div>${meta(p,lang)}<div class="ts-card-title"><h3>${esc(title(p,lang))}</h3>${icon('up',22)}</div></a>`;
 }
 export function home(lang,posts){
@@ -110,7 +109,7 @@ export function home(lang,posts){
         <h1>${line1}<br>${line2}</h1>
         <p>${desc}</p>
         <div class="ts-row"><a class="ts-btn ts-light" href="${path}">${action} ${icon()}</a>
-        <a class="ts-btn ts-outline" href="${root}insights/">${t('Read insights','阅读天苏专栏')} ${icon('up',18)}</a></div>
+        <a class="ts-btn ts-outline" href="${root}wechat/">${t('Read on site','阅读公众号图文')} ${icon('up',18)}</a></div>
       </div></div>`).join('')}
     </div>
     <div class="ts-wrap ts-controls"><div class="ts-steps">
@@ -118,36 +117,13 @@ export function home(lang,posts){
       <span class="ts-count">01</span><span class="ts-track"><span></span></span><span class="ts-total">03</span>
       </div><a href="#insights" class="ts-scroll">${t('Scroll to explore','向下探索')} ${icon('down',18)}</a></div>
   </section>
-  <section class="ts-wrap ts-feature" id="insights"><div class="ts-heading"><h2>${t('Featured insights','精选文章')}</h2><a href="${root}insights/">${t('All insights','全部文章')} ${icon()}</a></div>
+  <section class="ts-wrap ts-feature" id="insights"><div class="ts-heading"><h2>${t('From the archive','公众号精选图文')}</h2><a href="${root}wechat/">${t('All articles & photos','全部图文')} ${icon()}</a></div>
   <div class="ts-cards">${picks.map(p=>card(p,lang)).join('')}</div></section>
   <section class="ts-solutions" id="solutions"><div class="ts-wrap ts-split"><div><div class="ts-kicker">${t('Our work','业务方向')}</div><h2>${t('Solutions','解决方案')}</h2></div>
   <div class="ts-rows">${solutions.map(([slug,en,cn,svg,desc,ds])=>`<a href="${root}solutions/${slug}/">${icon(svg,30)}<div><h3>${t(en,cn)}</h3><p>${t(desc,ds)}</p></div>${icon('up',24)}</a>`).join('')}</div></div></section>
   ${callout(lang)}`;
 }
-function callout(lang){return `<section class="ts-wrap ts-call"><h2>${lang==='zh'?'有项目想一起研究？':'Discuss a project'}</h2><a href="/${lang}/contact/" class="ts-btn">${lang==='zh'?'联系我们':'Contact us'} ${icon('up')}</a></section>`}
-export function insights(lang,posts){
-  const t=label(lang==='zh');
-  const filters=[['all',t('All','全部')],['天苏十条',t('TSu Weekly','天苏十条')],['天苏辑录',t('Research','天苏辑录')],['天苏纵论',t('Roundtables','天苏纵论')],['WeChat',t('WeChat links','微信原文')]];
-  function item(p){
-    const issue = p.id === '十条-30 copy 2.md' ? '十条-35' : p.id.replace(/\.md$/, '');
-    const search=[p.title,p.excerpt,title(p,'en'),p.category?.title,issue,...(p.tags||[]).map(x=>x.title)].join(' ');
-    return `<li data-issue="${esc(issue.match(/^十条-(\d+)$/)?.[1])}" data-group="${esc(p.category?.title)}" data-words="${esc(search)}"><a class="ts-result" href="${esc(postLink(p,lang))}"><img width="190" height="108" loading="lazy" src="${esc(p.cover)}" alt=""><div>${meta(p,lang)}<h2>${esc(title(p,lang))}</h2>${lang==='en'?`<small lang="zh">${esc(clean(p))}</small>`:''}</div>${icon('up',24)}</a></li>`;
-  }
-  return `<section class="ts-wrap ts-archive" data-archive>
-  <div class="ts-kicker">${t('TSu Energy','天苏能源')}</div>
-  <h1>${t('Insights','天苏专栏')}</h1>
-  <p>${t('Weekly briefings, research and conversations from TSu. Articles are in Chinese.','查阅《天苏十条》往期周报、《天苏辑录》专题研究与《天苏纵论》访谈。')}</p>
-  <div class="ts-filter"><div class="ts-tabs">${filters.map(([id,text],i)=>`<button data-filter="${id}" aria-pressed="${!i}">${text}</button>`).join('')}</div>
-  <label class="ts-find">${icon('search')}<input type="search" aria-label="${t('Search articles','搜索文章')}" placeholder="${t('Search articles','搜索标题、主题、期号')}"></label></div>
-  <div class="ts-report" role="status" aria-live="polite"></div>
-  <ul class="ts-list">
-  <li data-group="WeChat" data-words="天苏 公众号 微信原文 WeChat TianSu"><a class="ts-result ts-wx" href="${original}" target="_blank" rel="noopener noreferrer"><div class="ts-tag">WeChat</div><div><h2>${t('Read the original post on WeChat','前往微信阅读天苏公众号原文')}</h2><small>${t('External article · Chinese','外部链接 · 微信公众平台')}</small></div>${icon('up',24)}</a></li>
-  ${posts.map(p=>item(p)).join('')}
-  <li data-group="天苏纵论" data-words="天苏纵论 十校十杰 能源未来 圆桌 访谈 2024 Roundtable universities energy research"><a class="ts-result ts-wx" href="/${lang}/homes/talk/"><div class="ts-tag">${t('Roundtable','天苏纵论')}</div><div><h2>${t('Researchers from ten universities on the future of energy','十校十杰 · 能源未来圆桌访谈')}</h2><small>${t('Event held 28 July 2024 · Selected excerpts','2024 年 7 月 28 日活动 · 访谈摘录')}</small></div>${icon('up',24)}</a></li>
-  </ul><div class="ts-empty" hidden><p>${t('No matching articles.','没有匹配的文章。')}</p><button class="ts-btn" data-reset>${t('Clear search and filters','清空搜索与筛选')}</button></div>
-  <div class="ts-follow"><div><h2>${t('TSu on WeChat','关注天苏公众号')}</h2><p>${t('Scan the code in WeChat to browse the account history.','使用微信扫一扫，进入公众号查看历史消息。')}</p><a href="${roundtable}" target="_blank" rel="noopener noreferrer">${t('Roundtable on WeChat','微信阅读圆桌访谈原文')} ${icon('up',17)}</a></div><img loading="lazy" width="180" src="/tsu/wechat.png" alt="${t('TSu Energy WeChat QR code','天苏能源公众号二维码')}"></div>
-  </section>`;
-}
+export function callout(lang){return `<section class="ts-wrap ts-call"><h2>${lang==='zh'?'有项目想一起研究？':'Discuss a project'}</h2><a href="/${lang}/contact/" class="ts-btn">${lang==='zh'?'联系我们':'Contact us'} ${icon('up')}</a></section>`}
 export function contactPage(lang){
   const t=label(lang==='zh');
   return `<section class="ts-wrap ts-reach"><div><div class="ts-kicker">${t('Contact TSu Energy','联系天苏能源')}</div>
@@ -156,10 +132,10 @@ export function contactPage(lang){
   <a href="/${lang}/sales/">${t('Sales','天苏商城')} ${icon('up',18)}</a></div>
   <figure><img width="240" src="/tsu/wechat.png" alt="${t('Official WeChat QR code','天苏能源公众号二维码')}"><figcaption>${t('Follow TSu on WeChat','微信扫码关注天苏')}</figcaption></figure></section>`;
 }
+export function issueNo(p){return p.id==='十条-30 copy 2.md'?'35':p.id?.match(/^十条-(\d+)\.md$/)?.[1]||''}
 export function articleIntro(p,lang) {
-  return `<div class="ts-article-top"><a href="/${lang}/insights/">${icon('back',17)} ${lang==='zh'?'全部文章':'All insights'}</a>${meta(p,lang)}<h1 lang="zh">${esc(clean(p))}</h1>${lang==='en'?`<p>${esc(title(p,lang))} · In Chinese</p>`:''}${p.author?`<p>${esc(p.author)}</p>`:''}</div>`;
+  return `<div class="ts-article-top"><a href="/${lang}/wechat/">${icon('back',17)} ${lang==='zh'?'全部文章':'All insights'}</a>${meta(p,lang)}<h1 lang="zh">${esc(clean(p))}</h1>${lang==='en'?`<p>${esc(title(p,lang))} · In Chinese</p>`:''}${p.author?`<p>${esc(p.author)}</p>`:''}</div><div class="ed-tour" data-tour hidden></div>`;
 }
 export function articleEnd(lang){
-  return `<div class="ts-article-end"><a href="/${lang}/insights/">${icon('back',18)} ${lang==='zh'?'返回天苏专栏':'Back to insights'}</a><a href="#top">${lang==='zh'?'返回顶部':'Back to top'} ↑</a></div>`;
+  return `<div class="ts-article-end"><a href="/${lang}/wechat/">${icon('back',18)} ${lang==='zh'?'返回图文库':'Back to insights'}</a><a href="#top">${lang==='zh'?'返回顶部':'Back to top'} ↑</a></div>`;
 }
-

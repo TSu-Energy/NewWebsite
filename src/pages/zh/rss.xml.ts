@@ -1,37 +1,26 @@
 import { getRssString } from '@astrojs/rss';
-
-import { SITE, METADATA, APP_BLOG } from 'astrowind:config';
+import { APP_BLOG } from 'astrowind:config';
 import { fetchPosts } from '~/utils/blog';
-import { getPermalink } from '~/utils/permalinks';
 
 export const GET = async () => {
-  if (!APP_BLOG.isEnabled) {
-    return new Response(null, {
-      status: 404,
-      statusText: 'Not found',
-    });
-  }
+  if (!APP_BLOG.isEnabled) return new Response(null, { status: 404 });
 
+  const site = new URL('/zh/', import.meta.env.SITE);
   const posts = await fetchPosts();
-
   const rss = await getRssString({
-    title: `${SITE.name}’s Blog`,
-    description: METADATA?.description || '',
-    site: import.meta.env.SITE,
-
+    title: '天苏能源 | 天苏专栏',
+    description: '天苏十条与天苏辑录的能源资讯和研究文章。',
+    site,
     items: posts.map((post) => ({
-      link: getPermalink(post.permalink, 'en', 'post'),
+      link: new URL(`${post.permalink}/`, site).href,
       title: post.title,
       description: post.excerpt,
       pubDate: post.publishDate,
     })),
-
-    trailingSlash: SITE.trailingSlash,
+    trailingSlash: true,
   });
 
   return new Response(rss, {
-    headers: {
-      'Content-Type': 'application/xml',
-    },
+    headers: { 'Content-Type': 'application/rss+xml; charset=utf-8' },
   });
 };

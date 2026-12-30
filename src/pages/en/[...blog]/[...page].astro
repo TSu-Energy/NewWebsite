@@ -1,58 +1,17 @@
 ---
-import type { InferGetStaticPropsType, GetStaticPaths } from 'astro';
-
-import Layout from '~/layouts/PageLayout.astro';
-import BlogList from '~/components/blog/List.astro';
-import Headline from '~/components/blog/Headline.astro';
-import Pagination from '~/components/blog/Pagination.astro';
-// import PostTags from "~/components/blog/Tags.astro";
-
-import { blogListRobots, getStaticPathsBlogList } from '~/utils/blog';
+import type { GetStaticPaths, Page } from 'astro';
+import type { Post } from '~/types';
+import Section from '~/components/TSuSection.astro';
+import { getStaticPathsBlogList } from '~/utils/blog';
 
 export const prerender = true;
-
 export const getStaticPaths = (async ({ paginate }) => {
   return await getStaticPathsBlogList({ paginate });
 }) satisfies GetStaticPaths;
 
-// type Props = InferGetStaticPropsType<typeof getStaticPaths>;
-
-export interface Props {
-  page: InferGetStaticPropsType<typeof getStaticPaths>;
-  lang?: string;
+interface Props {
+  page: Page<Post>;
 }
-
-const { page, lang } = Astro.props as Props;
-const currentPage = page.currentPage ?? 1;
-
-// const allCategories = await findCategories();
-// const allTags = await findTags();
-
-const metadata = {
-  title: `TSu Energy archive${currentPage > 1 ? ` — Page ${currentPage}` : ''}`,
-  robots: {
-    index: blogListRobots?.index && currentPage === 1,
-    follow: blogListRobots?.follow,
-  },
-  openGraph: {
-    type: 'blog',
-  },
-};
+const { page } = Astro.props;
 ---
-
-<Layout metadata={metadata} lang={lang}>
-  <section class="px-6 sm:px-6 py-12 sm:py-16 lg:py-20 mx-auto max-w-4xl">
-    <Headline
-      subtitle="Weekly briefings and technical articles from TSu Energy. Articles are in Chinese."
-    >
-      TSu Energy archive
-    </Headline>
-    <p class="mb-8 text-center"><a class="underline" href="/en/insights/">Search the archive</a></p>
-    <BlogList posts={page.data} />
-    <Pagination prevUrl={page.url.prev} nextUrl={page.url.next} />
-    <!--
-      <PostTags tags={allCategories} class="mb-2" title="Search by Categories:" isCategory />
-      <PostTags tags={allTags}  title="Search by Tags:" />
-    -->
-  </section>
-</Layout>
+<Section lang="en" section="blog" page={page} />
