@@ -29,7 +29,7 @@ const currentPage = page.currentPage ?? 1;
 // const allTags = await findTags();
 
 const metadata = {
-  title: `Blog${currentPage > 1 ? ` — Page ${currentPage}` : ''}`,
+  title: `TSu Energy archive${currentPage > 1 ? ` — Page ${currentPage}` : ''}`,
   robots: {
     index: blogListRobots?.index && currentPage === 1,
     follow: blogListRobots?.follow,
@@ -43,10 +43,11 @@ const metadata = {
 <Layout metadata={metadata} lang={lang}>
   <section class="px-6 sm:px-6 py-12 sm:py-16 lg:py-20 mx-auto max-w-4xl">
     <Headline
-      subtitle="A statically generated blog example with news, tutorials, resources and other interesting content related to AstroWind"
+      subtitle="Weekly briefings and technical articles from TSu Energy. Articles are in Chinese."
     >
-      天苏面板
+      TSu Energy archive
     </Headline>
+    <p class="mb-8 text-center"><a class="underline" href="/en/insights/">Search the archive</a></p>
     <BlogList posts={page.data} />
     <Pagination prevUrl={page.url.prev} nextUrl={page.url.next} />
     <!--

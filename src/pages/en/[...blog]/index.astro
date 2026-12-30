@@ -1,10 +1,17 @@
 ---
+import type { InferGetStaticPropsType, GetStaticPaths } from 'astro';
 import TSuPage from '~/components/TSuPage.astro';
 import { getStaticPathsBlogPost } from '~/utils/blog';
 
 export const prerender = true;
-export const getStaticPaths = async () => getStaticPathsBlogPost();
-const { post } = Astro.props;
+
+export const getStaticPaths = (async () => {
+  return await getStaticPathsBlogPost();
+}) satisfies GetStaticPaths;
+
+type Props  = InferGetStaticPropsType<typeof getStaticPaths>;
+
+const { post } = Astro.props as Props;
 ---
 <TSuPage lang="en" page="post" post={post}>
   {post.Content ? <post.Content /> : <Fragment set:html={post.content || ''} />}
