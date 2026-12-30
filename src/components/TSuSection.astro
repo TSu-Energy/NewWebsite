@@ -1,0 +1,61 @@
+---
+import '@fontsource-variable/inter';
+import { getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { fetchPosts } from '~/utils/blog';
+import { findImage } from '~/utils/images';
+import { header, footer } from '~/lib/tsu.mjs';
+import { sectionView } from '~/lib/sections.mjs';
+import { team } from '~/lib/people.mjs';
+import type { Post } from '~/types';
+import roundtable from '~/assets/images/blog/fengmian.jpeg';
+
+const { lang, section } = Astro.props.frontmatter ?? Astro.props;
+const { page, tag, category } = Astro.props;
+const path = Astro.url.pathname.replace(/\/?$/, '/');
+const site = Astro.site || new URL('https://tsuenergy.com');
+const canonical = new URL(path,site);
+const source = page?.data ?? (['services','solutions','products','batteries','trade','labs','industries','ts-pass','ts-cloud','ai-tool','sales','pricing','talk','about'].includes(section)? await fetchPosts() : []);
+const posts = await Promise.all(source.map(async (p:Post) => {
+  const img = await findImage(p.image);
+  const cover = !img ? '/tsu/ridge.jpg' : typeof img === 'string'? img :
+    (await getImage({src:img,width:Math.min(1200,img.width),format:'webp'})).src;
+  return {...p,cover};
+}));
+const portraits = import.meta.glob<ImageMetadata>('/src/assets/images/team/*.jpg', {eager:true,import:'default'});
+const pictures: Record<string,string> = {};
+if(section==='about'){
+  await Promise.all(team.map(async (person:{image:string})=>{
+    const src = portraits['/src/assets/images/team/'+person.image];
+    pictures[person.image] = (await getImage({src,width:Math.min(520,src.width),format:'webp'})).src;
+  }));
+}
+if(section==='talk') pictures.talk = (await getImage({src:roundtable,width:Math.min(1200,roundtable.width),format:'webp'})).src;
+const view = sectionView(lang,section,posts,pictures,{page,tag,category});
+const title = view.heading + (lang==='zh'?' | 天苏能源':' | TSu Energy');
+---
+<!doctype html>
+<html lang={lang}>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{title}</title>
+  <meta name="description" content={view.desc} />
+  <link rel="canonical" href={canonical} />
+  {section==='404' && <meta name="robots" content="noindex" />}
+  {['en','zh'].map(code => <link rel="alternate" hreflang={code} href={new URL(path.replace(/^\/(en|zh)\//, '/' + code + '/'),site)} />)}
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={view.desc} />
+  <meta property="og:image" content={new URL(view.hero,site).href} />
+  <meta property="og:url" content={canonical} />
+  <link rel="icon" href="/tsu/mark.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/tsu/site.css" />
+  <link rel="stylesheet" href="/tsu/sections.css" />
+  <script is:inline defer src="/tsu/site.js"></script>
+</head>
+<body class="ts-page">
+  <Fragment set:html={header(lang,path==='/404/'?'/en/404/':path)} />
+  <main class="sc" id="main"><Fragment set:html={view.html} /><slot /></main>
+  <Fragment set:html={footer(lang)} />
+</body>
+</html>
