@@ -211,7 +211,8 @@ const getBreakpoints = ({
 
 /* ** */
 export const astroAsseetsOptimizer: ImagesOptimizer = async (image, breakpoints, _width, _height) => {
-  if (!image) {
+  // Files in public/ are served as-is. Keep their original src and the layout dimensions.
+  if (!image || (typeof image === 'string' && image.startsWith('/'))) {
     return [];
   }
 
