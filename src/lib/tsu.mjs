@@ -92,6 +92,15 @@ export function meta(p,lang){const n=issueNo(p);return `<span class="ts-meta"><s
 export function card(p,lang){
   return `<a class="ts-card" href="${esc(postLink(p,lang))}"><div class="ts-photo"><img loading="lazy" decoding="async" src="${esc(p.cover)}" alt=""></div>${meta(p,lang)}<div class="ts-card-title"><h3>${esc(title(p,lang))}</h3>${icon('up',22)}</div></a>`;
 }
+export function weekly107(lang){
+  const zh=lang==='zh',t=(en,cn)=>zh?cn:en;
+  const href='https://mp.weixin.qq.com/s/bjhcxsZstCKrHoLW8tw-BA';
+  return `<a class="ed-issue" href="${href}" target="_blank" rel="noopener noreferrer">
+    <span>${t('TSu Weekly #107','天苏十条 · 第 107 期')}</span>
+    <strong>${t('When sunshine is free, interest rates shape electricity prices','当阳光成为免费的燃料，利率开始定价电力')}</strong>
+    <span>${t('Read on WeChat','微信阅读全文')} ${icon('up',18)}</span>
+  </a>`;
+}
 export function home(lang,posts){
   const zh=lang==='zh',t=label(zh),root='/'+lang+'/';
   const slides=[
@@ -118,6 +127,7 @@ export function home(lang,posts){
       </div><a href="#insights" class="ts-scroll">${t('Scroll to explore','向下探索')} ${icon('down',18)}</a></div>
   </section>
   <section class="ts-wrap ts-feature" id="insights"><div class="ts-heading"><h2>${t('From the archive','公众号精选图文')}</h2><a href="${root}wechat/">${t('All articles & photos','全部图文')} ${icon()}</a></div>
+  ${weekly107(lang)}
   <div class="ts-cards">${picks.map(p=>card(p,lang)).join('')}</div></section>
   <section class="ts-solutions" id="solutions"><div class="ts-wrap ts-split"><div><div class="ts-kicker">${t('Our work','业务方向')}</div><h2>${t('Solutions','解决方案')}</h2></div>
   <div class="ts-rows">${solutions.map(([slug,en,cn,svg,desc,ds])=>`<a href="${root}solutions/${slug}/">${icon(svg,30)}<div><h3>${t(en,cn)}</h3><p>${t(desc,ds)}</p></div>${icon('up',24)}</a>`).join('')}</div></div></section>

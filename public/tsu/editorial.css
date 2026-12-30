@@ -71,3 +71,25 @@ html:has(.ed-view[open]){overflow:hidden}
   .ed-hero img{border-radius:5px}
 }
 @media(max-width:380px){.ed .ts-tabs button{padding:9px 8px}}
+
+.ed .ed-mobile-qr{display:none}
+.ed-grid .ed-pinned{grid-column:1/-1;margin-bottom:-14px}
+.ts-page .ed-issue{display:flex;align-items:center;gap:22px;padding:21px 26px;background:#eff5fc;color:#102e52;border-radius:10px}
+.ts-page .ed-issue:hover{background:#e2eefc}
+.ed-issue span{display:inline-flex;align-items:center;gap:8px;color:var(--ts-blue);white-space:nowrap;font-size:14px;font-weight:580}
+.ed-issue strong{font-size:clamp(17px,1.42vw,24px);font-weight:550;letter-spacing:-.02em}
+.ed-issue span:last-child{margin-left:auto}
+.ts-feature .ed-issue{margin-top:28px}
+@media(max-width:850px){
+  .ts-page .ed-issue{display:grid;grid-template-columns:1fr auto;gap:8px;padding:17px}
+  .ed-issue span{font-size:13px}
+  .ed-issue strong{grid-row:2;grid-column:1/-1}
+  .ed-issue span:last-child{grid-row:1;grid-column:2}
+  .ed-grid .ed-pinned{margin-bottom:-10px}
+}
+@media(max-width:760px){
+  .ed .ed-mobile-qr{display:inline-flex}
+  .ed-links{gap:8px 14px;font-size:13px}
+  .ed-links a{gap:4px}
+  .ed-top p{font-size:14px}
+}
